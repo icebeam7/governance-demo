@@ -1,0 +1,14 @@
+<policies>
+  <inbound>
+    <base />
+    <rate-limit-by-key calls="10" renewal-period="60" counter-key="@(context.Subscription.Id + &quot;:model&quot;)" />
+    <!-- Supported for OpenAI Responses-compatible model APIs, not generic agent endpoints. -->
+    <llm-token-limit counter-key="@(context.Subscription.Id + &quot;:tokens&quot;)" tokens-per-minute="2000" token-quota="20000" token-quota-period="Daily" estimate-prompt-tokens="false" tokens-consumed-header-name="x-demo-tokens-consumed" />
+    <rewrite-uri template="/openai/v1/responses" copy-unmatched-params="false" />
+    <authentication-managed-identity resource="https://ai.azure.com" />
+    <set-header name="Ocp-Apim-Subscription-Key" exists-action="delete" />
+  </inbound>
+  <backend><base /></backend>
+  <outbound><base /></outbound>
+  <on-error><base /></on-error>
+</policies>

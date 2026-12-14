@@ -1,0 +1,23 @@
+<policies>
+  <inbound>
+    <base />
+    <!-- ARM deployment replaces __BLOCKED__ and __AGENT_NAME__. Default is fail-closed. -->
+    <choose>
+      <when condition="@(__BLOCKED__)">
+        <return-response>
+          <set-status code="403" reason="Agent release not approved" />
+          <set-body>{"error":"Agent release not approved or retired"}</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <rate-limit-by-key calls="3" renewal-period="60" counter-key="@(context.Subscription.Id)" />
+    <quota-by-key calls="30" renewal-period="3600" counter-key="@(context.Subscription.Id)" />
+    <rewrite-uri template="/agents/__AGENT_NAME__/endpoint/protocols/openai/responses?api-version=v1" copy-unmatched-params="false" />
+    <authentication-managed-identity resource="https://ai.azure.com" />
+    <set-header name="Ocp-Apim-Subscription-Key" exists-action="delete" />
+    <set-header name="x-demo-team" exists-action="override"><value>@(context.Subscription.Name)</value></set-header>
+  </inbound>
+  <backend><base /></backend>
+  <outbound><base /></outbound>
+  <on-error><base /></on-error>
+</policies>
